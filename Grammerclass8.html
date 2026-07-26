@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grammar MCQ Test Paper</title>
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f4f7f6;
+        color: #333;
+        margin: 0;
+        padding: 20px;
+        line-height: 1.6;
+    }
+    
+    /* Custom Alert / Modal Styles */
+    .modal-overlay {
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+    }
+    
+    .modal {
+        background: #fff;
+        padding: 40px;
+        border-radius: 10px;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        max-width: 450px;
+        width: 90%;
+    }
+    
+    .modal h2 { margin-top: 0; color: #2c3e50; }
+    
+    .modal-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        margin-top: 25px;
+    }
+    
+    .modal button {
+        padding: 12px 20px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        border: none;
+        border-radius: 5px;
+        background: #3498db;
+        color: white;
+        transition: background 0.3s;
+    }
+    
+    .modal button:hover { background: #2980b9; }
+    
+    .modal button.infinite-btn { background: #9b59b6; }
+    .modal button.infinite-btn:hover { background: #8e44ad; }
+
+    /* Quiz Container Styles */
+    .container {
+        max-width: 800px;
+        margin: auto;
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        display: none; /* Hidden until option is chosen */
+    }
+
+    .container h1 {
+        text-align: center;
+        color: #2c3e50;
+        border-bottom: 2px solid #ecf0f1;
+        padding-bottom: 10px;
+    }
+
+    .question-block {
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 1px dashed #ccc;
+    }
+
+    .question-block h3 {
+        font-size: 16px;
+        margin-bottom: 10px;
+        color: #34495e;
+    }
+
+    .options {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .options label {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        padding: 8px;
+        background: #f9f9f9;
+        border-radius: 4px;
+        transition: background 0.2s;
+    }
+
+    .options label:hover { background: #eef2f5; }
+    .options input { margin-right: 10px; }
+
+    .submit-btn {
+        display: block;
+        width: 100%;
+        padding: 15px;
+        font-size: 18px;
+        font-weight: bold;
+        background: #2ecc71;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 30px;
+        transition: background 0.3s;
+    }
+
+    .submit-btn:hover { background: #27ae60; }
+
+    #result {
+        margin-top: 25px;
+        padding: 20px;
+        font-size: 22px;
+        font-weight: bold;
+        text-align: center;
+        border-radius: 5px;
+        display: none;
+    }
+    
+    .score-pass { background: #d4edda; color: #155724; }
+    .score-fail { background: #f8d7da; color: #721c24; }
+</style>
+</head>
+<body>
+
+<!-- Custom Alert / Modal for Selection -->
+<div id="choiceModal" class="modal-overlay">
+    <div class="modal">
+        <h2>Choose Your Test Paper</h2>
+        <p>Select which 30-question multiple-choice test you want to take today.</p>
+        <div class="modal-buttons">
+            <button onclick="startQuiz('tense')">Tense Identification</button>
+            <button onclick="startQuiz('finite')">Finite Verbs Identification</button>
+            <button onclick="startQuiz('infinite')" class="infinite-btn">Infinitive (Non-Finite) Verbs</button>
+        </div>
+    </div>
+</div>
+
+<!-- Main Quiz Container -->
+<div id="quizContainer" class="container">
+    <h1 id="quizTitle">Quiz Paper</h1>
+    <p style="text-align: center; color: #7f8c8d;">Answer all 30 questions and click submit at the bottom.</p>
+    
+    <div id="questionsArea"></div>
+    
+    <button id="submitBtn" class="submit-btn" onclick="submitQuiz()">Submit Answers</button>
+    <div id="result"></div>
+</div>
+
+<script>
+    // Data: 30 Tense Questions
+    const tenseQuestions = [
+        { q: "He usually wakes up early.", options: ["Present Simple", "Present Continuous", "Past Simple", "Future Simple"], answer: 0 },
+        { q: "They are playing football right now.", options: ["Present Simple", "Present Continuous", "Past Continuous", "Present Perfect"], answer: 1 },
+        { q: "I have finished my homework.", options: ["Present Simple", "Past Simple", "Present Perfect", "Past Perfect"], answer: 2 },
+        { q: "She went to the market yesterday.", options: ["Present Simple", "Past Simple", "Past Perfect", "Future Simple"], answer: 1 },
+        { q: "We were watching TV when the power went out.", options: ["Past Simple", "Present Continuous", "Past Continuous", "Past Perfect"], answer: 2 },
+        { q: "By the time he arrived, the train had left.", options: ["Past Simple", "Present Perfect", "Past Perfect", "Future Perfect"], answer: 2 },
+        { q: "I will call you tomorrow.", options: ["Present Continuous", "Future Simple", "Future Continuous", "Future Perfect"], answer: 1 },
+        { q: "This time next week, I will be relaxing on a beach.", options: ["Future Simple", "Future Continuous", "Present Continuous", "Past Continuous"], answer: 1 },
+        { q: "He has been working here for five years.", options: ["Present Perfect", "Present Perfect Continuous", "Past Perfect Continuous", "Past Continuous"], answer: 1 },
+        { q: "She had been reading for two hours before she fell asleep.", options: ["Past Continuous", "Past Perfect", "Past Perfect Continuous", "Present Perfect Continuous"], answer: 2 },
+        { q: "By next year, I will have graduated.", options: ["Future Simple", "Future Continuous", "Future Perfect", "Future Perfect Continuous"], answer: 2 },
+        { q: "Does she like coffee?", options: ["Present Simple", "Present Continuous", "Past Simple", "Present Perfect"], answer: 0 },
+        { q: "They didn't see the movie.", options: ["Present Simple", "Past Simple", "Past Perfect", "Present Perfect"], answer: 1 },
+        { q: "Have you ever been to Paris?", options: ["Past Simple", "Present Perfect", "Past Perfect", "Present Continuous"], answer: 1 },
+        { q: "Water boils at 100 degrees Celsius.", options: ["Present Simple", "Present Continuous", "Future Simple", "Present Perfect"], answer: 0 },
+        { q: "I am going to visit my grandparents this weekend.", options: ["Present Simple", "Present Continuous (used for future)", "Future Perfect", "Past Continuous"], answer: 1 },
+        { q: "He was typing an email when his computer crashed.", options: ["Past Simple", "Past Perfect", "Past Continuous", "Present Continuous"], answer: 2 },
+        { q: "We had already eaten when they arrived.", options: ["Past Simple", "Past Perfect", "Present Perfect", "Future Perfect"], answer: 1 },
+        { q: "She is not listening to the teacher.", options: ["Present Simple", "Present Continuous", "Past Continuous", "Future Continuous"], answer: 1 },
+        { q: "I will have been working here for 10 years next month.", options: ["Future Perfect", "Future Continuous", "Future Perfect Continuous", "Present Perfect Continuous"], answer: 2 },
+        { q: "Did you finish the report?", options: ["Present Simple", "Past Simple", "Present Perfect", "Past Perfect"], answer: 1 },
+        { q: "They have lived here since 2010.", options: ["Present Simple", "Present Perfect", "Past Perfect", "Past Simple"], answer: 1 },
+        { q: "The sun rises in the east.", options: ["Present Simple", "Present Continuous", "Future Simple", "Past Simple"], answer: 0 },
+        { q: "I will be waiting for you at the station.", options: ["Future Simple", "Future Continuous", "Present Continuous", "Past Continuous"], answer: 1 },
+        { q: "She had not finished the exam when the bell rang.", options: ["Past Simple", "Past Continuous", "Past Perfect", "Present Perfect"], answer: 2 },
+        { q: "We haven't seen that show yet.", options: ["Past Simple", "Present Perfect", "Past Perfect", "Present Continuous"], answer: 1 },
+        { q: "The train leaves at 6 PM.", options: ["Present Continuous", "Present Simple", "Future Simple", "Past Simple"], answer: 1 },
+        { q: "Were they arguing?", options: ["Past Simple", "Past Continuous", "Present Continuous", "Past Perfect"], answer: 1 },
+        { q: "I have been trying to call you all day.", options: ["Present Perfect", "Past Perfect Continuous", "Present Perfect Continuous", "Past Continuous"], answer: 2 },
+        { q: "She will have finished the painting by Friday.", options: ["Future Simple", "Future Continuous", "Future Perfect", "Present Perfect"], answer: 2 }
+    ];
+
+    // Data: 30 Finite Verbs Questions
+    const finiteQuestions = [
+        { q: "Identify the finite verb: 'She wants to learn French.'", options: ["She", "wants", "to learn", "French"], answer: 1 },
+        { q: "Identify the finite verb: 'Running is good for health.'", options: ["Running", "is", "good", "health"], answer: 1 },
+        { q: "Identify the finite verb: 'They are playing in the garden.'", options: ["They", "are playing", "in", "the garden"], answer: 1 },
+        { q: "Identify the finite verb: 'He went to the store to buy milk.'", options: ["went", "to the", "store", "to buy"], answer: 0 },
+        { q: "Identify the finite verb: 'The broken glass was swept away.'", options: ["broken", "glass", "was swept", "away"], answer: 2 },
+        { q: "Identify the finite verb: 'I like swimming in the ocean.'", options: ["I", "like", "swimming", "ocean"], answer: 1 },
+        { q: "Identify the finite verb: 'Having finished his work, he went home.'", options: ["Having finished", "his work", "went", "home"], answer: 2 },
+        { q: "Identify the finite verb: 'She has a car to drive.'", options: ["She", "has", "a car", "to drive"], answer: 1 },
+        { q: "Identify the finite verb: 'They hope to win the match.'", options: ["They", "hope", "to win", "match"], answer: 1 },
+        { q: "Identify the finite verb: 'Barking dogs seldom bite.'", options: ["Barking", "dogs", "seldom", "bite"], answer: 3 },
+        { q: "Identify the finite verb: 'I saw him walking down the street.'", options: ["saw", "him", "walking", "down"], answer: 0 },
+        { q: "Identify the finite verb: 'She seems to be tired.'", options: ["She", "seems", "to be", "tired"], answer: 1 },
+        { q: "Identify the finite verb: 'We decided to stay indoors.'", options: ["We", "decided", "to stay", "indoors"], answer: 1 },
+        { q: "Identify the finite verb: 'The child cried loudly.'", options: ["The", "child", "cried", "loudly"], answer: 2 },
+        { q: "Identify the finite verb: 'He expects to get a promotion.'", options: ["He", "expects", "to get", "promotion"], answer: 1 },
+        { q: "Identify the finite verb: 'To err is human.'", options: ["To err", "is", "human", "None of these"], answer: 1 },
+        { q: "Identify the finite verb: 'She gave me a beautiful pen.'", options: ["She", "gave", "beautiful", "pen"], answer: 1 },
+        { q: "Identify the finite verb: 'Look at the flying bird.'", options: ["Look", "at", "flying", "bird"], answer: 0 },
+        { q: "Identify the finite verb: 'They were asked to leave.'", options: ["They", "were asked", "to", "leave"], answer: 1 },
+        { q: "Identify the finite verb: 'I prefer drinking tea.'", options: ["I", "prefer", "drinking", "tea"], answer: 1 },
+        { q: "Identify the finite verb: 'The teacher made him stand.'", options: ["teacher", "made", "him", "stand"], answer: 1 },
+        { q: "Identify the finite verb: 'Let him go now.'", options: ["Let", "him", "go", "now"], answer: 0 },
+        { q: "Identify the finite verb: 'She promised to help me.'", options: ["She", "promised", "to help", "me"], answer: 1 },
+        { q: "Identify the finite verb: 'I enjoy reading books.'", options: ["I", "enjoy", "reading", "books"], answer: 1 },
+        { q: "Identify the finite verb: 'The man sitting there is my uncle.'", options: ["man", "sitting", "is", "uncle"], answer: 2 },
+        { q: "Identify the finite verb: 'He stopped to smoke.'", options: ["He", "stopped", "to smoke", "smoke"], answer: 1 },
+        { q: "Identify the finite verb: 'I need some water to drink.'", options: ["I", "need", "water", "to drink"], answer: 1 },
+        { q: "Identify the finite verb: 'Hearing the noise, he woke up.'", options: ["Hearing", "noise", "woke up", "he"], answer: 2 },
+        { q: "Identify the finite verb: 'They failed to complete the task.'", options: ["They", "failed", "to complete", "task"], answer: 1 },
+        { q: "Identify the finite verb: 'She wants him to succeed.'", options: ["wants", "him", "to", "succeed"], answer: 0 }
+    ];
+
+    // Data: 30 Infinite (Infinitive/Non-finite) Verbs Questions
+    const infiniteQuestions = [
+        { q: "Identify the infinitive verb: 'I want to read a book.'", options: ["want", "to read", "a book", "I"], answer: 1 },
+        { q: "Identify the infinitive verb: 'He likes to play chess.'", options: ["He", "likes", "to play", "chess"], answer: 2 },
+        { q: "Identify the infinitive verb: 'They decided to go home.'", options: ["They", "decided", "to go", "home"], answer: 2 },
+        { q: "Identify the infinitive verb: 'To err is human.'", options: ["To err", "is", "human", "None"], answer: 0 },
+        { q: "Identify the infinitive verb: 'I am glad to see you.'", options: ["am", "glad", "to see", "you"], answer: 2 },
+        { q: "Identify the infinitive verb: 'She came here to help.'", options: ["She", "came", "here", "to help"], answer: 3 },
+        { q: "Identify the infinitive verb: 'He refused to pay the bill.'", options: ["refused", "to pay", "the bill", "He"], answer: 1 },
+        { q: "Identify the infinitive verb: 'We are ready to start the game.'", options: ["are", "ready", "to start", "game"], answer: 2 },
+        { q: "Identify the infinitive verb: 'It is easy to find the address.'", options: ["is", "easy", "to find", "address"], answer: 2 },
+        { q: "Identify the infinitive verb: 'I have some work to do.'", options: ["have", "some work", "to do", "I"], answer: 2 },
+        { q: "Identify the infinitive verb: 'She seems to be happy today.'", options: ["seems", "to be", "happy", "today"], answer: 1 },
+        { q: "Identify the infinitive verb: 'He asked me to wait outside.'", options: ["asked", "me", "to wait", "outside"], answer: 2 },
+        { q: "Identify the infinitive verb: 'I forgot to bring my lunch.'", options: ["forgot", "to bring", "my lunch", "I"], answer: 1 },
+        { q: "Identify the infinitive verb: 'The teacher told him to stand.'", options: ["told", "him", "to stand", "teacher"], answer: 2 },
+        { q: "Identify the infinitive verb: 'They plan to visit Paris soon.'", options: ["plan", "to visit", "Paris", "soon"], answer: 1 },
+        { q: "Identify the infinitive verb: 'It is dangerous to drive fast.'", options: ["is", "dangerous", "to drive", "fast"], answer: 2 },
+        { q: "Identify the infinitive verb: 'She tried to open the locked door.'", options: ["tried", "to open", "locked", "door"], answer: 1 },
+        { q: "Identify the infinitive verb: 'I am hoping to win the prize.'", options: ["am hoping", "to win", "prize", "I"], answer: 1 },
+        { q: "Identify the infinitive verb: 'We agreed to meet at 8 PM.'", options: ["agreed", "to meet", "at 8 PM", "We"], answer: 1 },
+        { q: "Identify the infinitive verb: 'He pretends to know everything.'", options: ["pretends", "to know", "everything", "He"], answer: 1 },
+        { q: "Identify the infinitive verb: 'To forgive is divine.'", options: ["is", "divine", "To forgive", "None"], answer: 2 },
+        { q: "Identify the infinitive verb: 'I would like to buy this shirt.'", options: ["would like", "to buy", "this shirt", "I"], answer: 1 },
+        { q: "Identify the infinitive verb: 'She is learning to sing.'", options: ["is learning", "to sing", "She", "None"], answer: 1 },
+        { q: "Identify the infinitive verb: 'He went out to play in the yard.'", options: ["went", "out", "to play", "yard"], answer: 2 },
+        { q: "Identify the infinitive verb: 'They need to study hard.'", options: ["need", "to study", "hard", "They"], answer: 1 },
+        { q: "Identify the infinitive verb: 'It is time to leave the party.'", options: ["is", "time", "to leave", "party"], answer: 2 },
+        { q: "Identify the infinitive verb: 'I promise to tell the truth.'", options: ["promise", "to tell", "truth", "I"], answer: 1 },
+        { q: "Identify the infinitive verb: 'The child started to cry loudly.'", options: ["started", "to cry", "loudly", "child"], answer: 1 },
+        { q: "Identify the infinitive verb: 'He was the first to arrive.'", options: ["was", "first", "to arrive", "He"], answer: 2 },
+        { q: "Identify the infinitive verb: 'She was too tired to walk further.'", options: ["was", "tired", "to walk", "further"], answer: 2 }
+    ];
+
+    let currentQuiz = [];
+
+    // Function to start the quiz based on user choice
+    function startQuiz(type) {
+        // Hide the custom alert modal
+        document.getElementById('choiceModal').style.display = 'none';
+        
+        // Show the quiz container
+        document.getElementById('quizContainer').style.display = 'block';
+        
+        const titleEl = document.getElementById('quizTitle');
+        const questionsArea = document.getElementById('questionsArea');
+        questionsArea.innerHTML = ''; // Clear previous questions just in case
+
+        // Load the appropriate data
+        if (type === 'tense') {
+            titleEl.innerText = "Tense Identification Test Paper";
+            currentQuiz = tenseQuestions;
+        } else if (type === 'finite') {
+            titleEl.innerText = "Finite Verbs Identification Test Paper";
+            currentQuiz = finiteQuestions;
+        } else if (type === 'infinite') {
+            titleEl.innerText = "Infinitive (Non-Finite) Verbs Identification Test Paper";
+            currentQuiz = infiniteQuestions;
+        }
+
+        // Generate the HTML for the questions
+        currentQuiz.forEach((qObj, index) => {
+            const block = document.createElement('div');
+            block.className = 'question-block';
+            
+            // Question Title
+            const questionText = document.createElement('h3');
+            questionText.innerText = `Q${index + 1}. ${qObj.q}`;
+            block.appendChild(questionText);
+
+            // Options
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options';
+
+            qObj.options.forEach((optText, optIndex) => {
+                const label = document.createElement('label');
+                const input = document.createElement('input');
+                input.type = 'radio';
+                input.name = `q${index}`; // Group radio buttons by question number
+                input.value = optIndex;
+                
+                label.appendChild(input);
+                label.appendChild(document.createTextNode(optText));
+                optionsDiv.appendChild(label);
+            });
+
+            block.appendChild(optionsDiv);
+            questionsArea.appendChild(block);
+        });
+    }
+
+    // Function to calculate and display the score
+    function submitQuiz() {
+        let score = 0;
+        let allAnswered = true;
+
+        for (let i = 0; i < currentQuiz.length; i++) {
+            const selectedOption = document.querySelector(`input[name="q${i}"]:checked`);
+            if (selectedOption) {
+                if (parseInt(selectedOption.value) === currentQuiz[i].answer) {
+                    score++;
+                }
+            } else {
+                allAnswered = false;
+            }
+        }
+
+        if (!allAnswered) {
+            const confirmSubmit = confirm("You have not answered all questions. Are you sure you want to submit?");
+            if (!confirmSubmit) return;
+        }
+
+        // Hide submit button to prevent multiple submissions
+        document.getElementById('submitBtn').style.display = 'none';
+
+        // Display results
+        const resultDiv = document.getElementById('result');
+        resultDiv.style.display = 'block';
+        
+        const percentage = Math.round((score / currentQuiz.length) * 100);
+        
+        resultDiv.innerHTML = `You scored ${score} out of ${currentQuiz.length} (${percentage}%)`;
+        
+        if (percentage >= 50) {
+            resultDiv.className = 'score-pass';
+            resultDiv.innerHTML += "<br>Great job! You passed the test.";
+        } else {
+            resultDiv.className = 'score-fail';
+            resultDiv.innerHTML += "<br>Keep practicing. You'll get it next time!";
+        }
+        
+        // Highlight correct/incorrect answers visually
+        for (let i = 0; i < currentQuiz.length; i++) {
+            const optionsLabels = document.querySelectorAll(`input[name="q${i}"]`);
+            optionsLabels.forEach((radio, index) => {
+                // Disable radio buttons after submission
+                radio.disabled = true; 
+                
+                const labelElement = radio.parentElement;
+                
+                if (index === currentQuiz[i].answer) {
+                    // Highlight correct answer in green
+                    labelElement.style.backgroundColor = '#d4edda';
+                    labelElement.style.border = '1px solid #c3e6cb';
+                    labelElement.style.color = '#155724';
+                } else if (radio.checked) {
+                    // Highlight incorrect user choice in red
+                    labelElement.style.backgroundColor = '#f8d7da';
+                    labelElement.style.border = '1px solid #f5c6cb';
+                    labelElement.style.color = '#721c24';
+                }
+            });
+        }
+    }
+</script>
+</body>
+</html>
